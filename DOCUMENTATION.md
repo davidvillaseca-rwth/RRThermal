@@ -25,6 +25,7 @@ RRThermal/
 │   ├── synth.py               synthetic breathing added below the nostrils (for testing)
 │   ├── breathing.py           region alignment, mean / SVD waveform, spectral rate, SQI
 │   ├── rr_prototype.py        command-line respiratory-rate prototype
+│   ├── chest_ball.py          breathing reference from a marker ball on the chest (side camera)
 │   ├── plot_compare.py        figure: original vs real vs synthetic, side by side
 │   └── pipeline_figure.py     presentation figure of the pipeline on synthetic data (SVG)
 ├── data/
@@ -36,6 +37,7 @@ RRThermal/
 └── outputs/
     ├── face_detection/        results of detect_faces.py
     ├── breathing/             results of rr_prototype.py and plot_compare.py
+    ├── chest_ball/            results of chest_ball.py
     └── pipeline/              pipeline_synthetic.svg/.png from pipeline_figure.py
 ```
 
@@ -260,6 +262,33 @@ Without `--simulate` it runs on the real frames. Other options: `--rates`, `--am
 Checked by eye only: the eye, nose, mouth and nostril points sit in the right places at
 both resolutions, and the jawline stops slightly above the chin. There are no
 hand-labelled positions to measure accuracy against.
+
+## Chest-motion reference (marker ball, side camera)
+
+`src/chest_ball.py` turns an ordinary side-view video of the chest into a breathing signal. A
+light ball (crumpled paper in the sample) rests on a dark shirt and rises and falls with the
+chest. The method is described in the module docstring: auto-detect the ball (or `--init X,Y`),
+track its brightness-weighted centroid with a local Otsu threshold, resample onto an even
+grid using the container timestamps, project onto the main motion axis (up = inhale =
+positive), flag fast body motion, then give a spectral rate and a peak-interval rate over
+the longest clean stretch.
+
+```
+.venv312/Scripts/python.exe src/chest_ball.py respiratorySample.mp4 --video
+```
+
+Outputs in `outputs/chest_ball/`: `<stem>_signal.csv` (`t_s,x_px,y_px,signal_px,valid`),
+`<stem>_summary.png` and, with `--video`, `<stem>_overlay.mp4`.
+
+Sample clip `respiratorySample.mp4` (phone, 478×850, 982 frames, 32.8 s, one ~150 ms
+dropped-frame gap): ball tracked in every frame (checked by eye at peaks, troughs and the
+end), camera static (background shift under 1 px). The 31–32.5 s stretch is real ball/body
+motion and is flagged. Over the clean 31 s: 10.1 br/min (spectral, SQI 0.96) and 10.6 br/min
+(5 inhale peaks, intervals 5.1–6.5 s). There is no independent reference for this clip.
+
+Signal units are pixels, not volume. The amplitude depends on camera distance and angle,
+so only timing and rate are meaningful. To use it as the reference for a thermal recording,
+the two videos still need a shared clock or a sync event.
 
 ## Pipeline figure (synthetic data)
 
