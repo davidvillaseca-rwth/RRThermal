@@ -1,61 +1,61 @@
-# RRThermal — Contactless Respiratory-Rate Detection from Thermal Video
+# RRThermal: contactless respiratory-rate detection from thermal video
 
-Student project for **Image Processing and Handling** (Uniklinik RWTH Aachen).
+Student project for Image Processing and Handling (Uniklinik RWTH Aachen).
 Full brief: [contactless_vital_sign_detection_project_brief.pdf](contactless_vital_sign_detection_project_brief.pdf)
 Code, data layout and how to run things: [DOCUMENTATION.md](DOCUMENTATION.md)
 
 | | |
 |---|---|
-| **Primary focus** | Contactless estimation of respiratory rate (RR) from radiometric thermal video |
-| **Setting** | Simulated emergency-department (ED) handover or admission |
-| **Project type** | Semester-long, offline proof of concept |
-| **Core result** | Reproducible processing pipeline and quantitative comparison with a synchronized reference |
-| **Current status** | Face detection works on one public recording (SIM1, participant T001). A respiratory-rate prototype is tested on synthetic breathing only; no real respiratory-rate results yet. Details in [DOCUMENTATION.md](DOCUMENTATION.md) |
+| Primary focus | Contactless estimation of respiratory rate (RR) from radiometric thermal video |
+| Setting | Simulated emergency-department (ED) handover or admission |
+| Project type | Semester-long, offline proof of concept |
+| Core result | Reproducible processing pipeline and quantitative comparison with a synchronized reference |
+| Current status | Face detection works on one public recording (SIM1, participant T001). A respiratory-rate prototype is tested on synthetic breathing only, so there are no real respiratory-rate results yet. A side-camera chest-motion signal (marker ball) is working on one sample clip as a candidate breathing reference. Details in [DOCUMENTATION.md](DOCUMENTATION.md) |
 
 ## Background
 
-Handover between emergency medical services and the ED has to transfer clinically relevant information quickly while other work goes on in parallel. Vital signs are central to that information, but measuring them takes time, attention and physical contact. The long-term idea is to acquire selected patient parameters automatically and contactlessly, so they are ready as structured information during the handover — supporting, not replacing, clinical assessment.
+Handover between emergency medical services and the ED has to pass on clinically relevant information quickly while other work goes on in parallel. Vital signs are a large part of that information, but measuring them takes time, attention and physical contact. The long-term idea is to acquire selected patient parameters automatically and without contact, so they are ready as structured information during the handover. They would support clinical assessment, which still happens as before.
 
-Respiratory rate is the starting point. Thermal cameras can see the temperature changes around the nose and mouth caused by inhaled and exhaled air, as well as upper-body breathing movement. Prior clinical and algorithmic work (see [References](#references)) shows this is feasible, and also shows that automatic target selection, robust ROI tracking, motion handling and signal-quality assessment are essential.
+Respiratory rate is the starting point. Thermal cameras can see the temperature changes around the nose and mouth caused by inhaled and exhaled air, and they can also see the upper body move with breathing. Prior clinical and algorithmic work (see [References](#references)) shows this is feasible. It also shows that a working system needs automatic target selection, robust ROI tracking, motion handling and signal-quality assessment.
 
 ## Objective
 
-Build and evaluate an **offline image-processing workflow** that:
+Build and evaluate an offline image-processing workflow that:
 
-1. Detects people in thermal video and identifies the **principal patient**.
-2. Tracks a suitable facial or upper-body **region of interest (ROI)**.
-3. Extracts a **respiratory signal** from the ROI time series.
-4. Estimates **respiratory rate** per measurement window.
-5. Compares estimates against a **synchronized reference** measurement.
+1. Detects people in thermal video and identifies the principal patient.
+2. Tracks a suitable facial or upper-body region of interest (ROI).
+3. Extracts a respiratory signal from the ROI time series.
+4. Estimates respiratory rate per measurement window.
+5. Compares the estimates against a synchronized reference measurement.
 
-The data is recorded in the institute's simulation laboratory with consenting volunteers in a scripted handover/admission scenario designed by the team.
+The data is recorded in the institute's simulation laboratory with consenting volunteers, in a scripted handover/admission scenario designed by the team.
 
 ### Out of scope
 
-- Not a certified medical device or clinically deployable monitor.
-- No real patients — simulated scenarios and volunteers only.
-- Heart rate and skin temperature are optional extensions only. A thermal camera measures skin-surface radiation, **not** core body temperature.
+- A certified medical device or a monitor ready for clinical use.
+- Real patients. The project uses simulated scenarios and volunteers only.
+- Heart rate and skin temperature, except as optional extensions. A thermal camera measures skin-surface radiation, which is different from core body temperature.
 
 ## Research questions
 
-**Main question:** Can a thermal-video-based workflow automatically identify and track the principal patient and estimate respiratory rate with sufficient technical accuracy and availability in a controlled, simulated ED handover or admission?
+Main question: can a workflow based on thermal video automatically identify and track the principal patient, and estimate respiratory rate with sufficient technical accuracy and availability, in a controlled, simulated ED handover or admission?
 
-**Secondary questions**
+Secondary questions:
 
-1. **Patient identification and tracking** — How reliably can the principal patient be selected and tracked when other people are in the scene?
-2. **Respiratory-signal extraction** — Which anatomical region and signal-processing approach give a stable respiratory signal under the chosen recording conditions?
-3. **Accuracy and robustness** — How closely does the estimated RR agree with the reference, and how is it affected by movement, speaking, distance and head orientation?
-4. **Extension potential** — Which further measurements (e.g. heart rate, facial skin temperature) look technically feasible for later work?
+1. Patient identification and tracking. How reliably can the principal patient be selected and tracked when other people are in the scene?
+2. Respiratory-signal extraction. Which anatomical region and signal-processing approach give a stable respiratory signal under the chosen recording conditions?
+3. Accuracy and robustness. How closely does the estimated RR agree with the reference, and how do movement, speaking, distance and head orientation affect it?
+4. Extensions. Which further measurements (heart rate, facial skin temperature) look technically feasible for later work?
 
 ## Outcomes
 
-**Primary outcome:** agreement between thermal-derived RR and the synchronized reference, reported with e.g. mean absolute error, bias and limits of agreement (Bland–Altman), plus the **proportion of windows with a valid estimate**.
+The primary outcome is agreement between thermal-derived RR and the synchronized reference, reported for example as mean absolute error, bias and limits of agreement (Bland–Altman), together with the proportion of windows that have a valid estimate.
 
-**Secondary outcomes**
+Secondary outcomes:
 
-- Identification and temporal tracking of the intended patient, with transparent criteria for who the "principal person" is.
+- Identification and tracking over time of the intended patient, with clear criteria for who the "principal person" is.
 - Performance under prespecified scenario variations, with a structured description of failure cases and missing estimates.
-- A reproducible dataset description, executable pipeline and documented recording protocol.
+- A reproducible dataset description, an executable pipeline and a documented recording protocol.
 
 ### Minimum successful result
 
@@ -63,16 +63,16 @@ An offline pipeline that processes radiometric thermal recordings, automatically
 
 ## Work plan
 
-| # | Work package | Key activities |
+| # | Work package | Main activities |
 |---|---|---|
 | 01 | Literature review & scope | Review contactless vital signs, thermal respiration monitoring, person/face tracking, signal extraction, agreement analysis. Fix scope, success criteria, minimum result, optional extensions. |
 | 02 | Algorithmic concept & project plan | Justify the approach for detection, principal-patient selection, ROI tracking, signal extraction and RR estimation. Define work packages, responsibilities, milestones, risks and fallbacks. |
 | 03 | Simulation & data-acquisition design | Camera position, field of view, distance, reference-signal acquisition. Standardized script (roles, sequence, posture, movement, speaking phases, test conditions). Synchronization, storage and documentation of thermal, timing and reference data. |
 | 04 | Data acquisition | Pilot and refine the setup in the simulation lab. Record volunteers, keeping development/calibration recordings separate from evaluation recordings. |
 | 05 | Implementation & evaluation | Implement the workflow with a justified tech stack, reproducible from raw recordings. Evaluate patient selection, tracking availability, RR accuracy and failure cases. |
-| 06 | Synthesis & reporting | Summarize feasibility, separating demonstrated findings from future clinical claims. Discuss limitations and transferability. Deliver the final presentation and an archive with code, environment info, data/recording docs, evaluation outputs and an outlook. |
+| 06 | Synthesis & reporting | Summarize feasibility, keeping demonstrated findings apart from future clinical claims. Discuss limitations and transferability. Deliver the final presentation and an archive with code, environment info, data/recording docs, evaluation outputs and an outlook. |
 
-**Optional extension** (only after the minimum result): one clearly defined topic such as motion robustness, multi-person scenes, heart-rate estimation, facial skin-temperature analysis, RGB–thermal fusion, or near-real-time processing.
+Optional extension, only after the minimum result: one clearly defined topic such as motion robustness, scenes with several people, heart-rate estimation, facial skin-temperature analysis, RGB and thermal fusion, or near-real-time processing.
 
 ## Deliverables
 
